@@ -82,3 +82,92 @@ $('saveGoal').onclick=()=>{data.goal=$('goal').value;save();toast('Objetivo salv
 if('serviceWorker'in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
 render();
 </script><script src="progresso.js"></script></body></html>
+// Sugar Track: seção "Seu progresso" (semana, mês e ano)
+// Só lê os dados do navegador; não altera nada.
+(() => {
+  // Se souber o nome da chave onde o app salva os dias marcados, coloque aqui.
+  const CHAVE = "";
+
+  const ISO = /^\d{4}-\d{2}-\d{2}/;
+
+  function datas(valor) {
+    if (Array.isArray(valor))
+      return valor.every(v => typeof v === "string" && ISO.test(v)) ? valor : null;
+    if (valor && typeof valor === "object") {
+      const ks = Object.keys(valor);
+      if (ks.length && ks.every(k => ISO.test(k))) return ks.filter(k => valor[k]);
+      for (const v of Object.values(valor)) {
+        const r = v && typeof v === "object" ? datas(v) : null;
+        if (r && r.length) return r;
+      }
+    }
+    return null;
+  }
+
+  function diasMarcados() {
+    try {
+      const chaves = CHAVE ? [CHAVE] : Object.keys(localStorage)
+        .filter(k => !/agua|água|water|copo|hidr|meal|refei/i.test(k))
+        .sort((a, b) => /mark|dia|day|habit|streak|calend/i.test(b) - /mark|dia|day|habit|streak|calend/i.test(a));
+      for (const k of chaves) {
+        try {
+          const r = datas(JSON.parse(localStorage.getItem(k)));
+          if (r && r.length) return new Set(r.map(d => d.slice(0, 10)));
+        } catch (e) {}
+      }
+    } catch (e) {}
+    return null;
+  }
+
+  const dia = (a, m, d) => new Date(a, m, d, 12);
+  const chave = d => [d.getFullYear(), d.getMonth() + 1, d.getDate()]
+    .map(n => String(n).padStart(2, "0")).join("-");
+
+  function contar(marcados, inicio, n) {
+    let total = 0;
+    for (let i = 0; i < n; i++)
+      if (marcados.has(chave(dia(inicio.getFullYear(), inicio.getMonth(), inicio.getDate() + i)))) total++;
+    return total;
+  }
+
+  const secao = document.createElement("section");
+  secao.style.cssText = "max-width:640px;margin:24px auto;padding:20px;border:1px solid #a855f755;border-radius:16px;box-sizing:border-box";
+
+  function desenhar() {
+    const marcados = diasMarcados();
+    const hoje = new Date();
+    const a = hoje.getFullYear(), m = hoje.getMonth(), d = hoje.getDate(), s = hoje.getDay();
+    const desde = i => Math.round((dia(a, m, d) - i) / 864e5) + 1;
+
+    const periodos = [
+      ["Semana", "semana passada", dia(a, m, d - s), dia(a, m, d - s - 7), 7],
+      ["Mês", "mês passado", dia(a, m, 1), dia(a, m - 1, 1), new Date(a, m, 0).getDate()],
+      ["Ano", "ano passado", dia(a, 0, 1), dia(a - 1, 0, 1), 366]
+    ];
+
+    secao.innerHTML = "<h2>📈 Seu progresso</h2>" + (!marcados
+      ? "<p>Marque um dia no calendário para ver seu progresso aqui.</p>"
+      : periodos.map(([nome, anterior, ini, iniAnt, tamanho]) => {
+          const n = desde(ini);
+          const agora = contar(marcados, ini, n);
+          const antes = contar(marcados, iniAnt, Math.min(n, tamanho));
+          const dif = agora - antes;
+          const texto = dif > 0 ? `+${dif} em relação ao ${anterior}`
+            : dif < 0 ? `${-dif} a menos que no ${anterior}`
+            : `igual ao ${anterior}`;
+          const pct = Math.round(agora / n * 100);
+          return `<div style="margin-top:16px">
+            <strong>${nome}: ${agora} de ${n} ${n === 1 ? "dia" : "dias"} (${pct}%)</strong>
+            <div style="height:10px;background:#a855f733;border-radius:5px;margin:6px 0">
+              <div style="height:100%;width:${pct}%;background:#a855f7;border-radius:5px"></div>
+            </div>
+            <small>${texto.replace("ao semana", "à semana").replace("no semana", "na semana")}, no mesmo ponto do período</small>
+          </div>`;
+        }).join(""));
+  }
+
+  (document.querySelector("main") || document.body).appendChild(secao);
+  desenhar();
+  // Atualiza depois de cada toque no app.
+  document.addEventListener("click", () => setTimeout(desenhar, 100));
+})();
