@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#100b18">
+<meta name="description" content="Acompanhe hábitos, refeições, fibras e hidratação com o Sugar Track.">
+<link rel="manifest" href="manifest.json">
+<title>Sugar Track</title>
+<style>
+:root{color-scheme:dark;--bg:#0c0911;--panel:#17111f;--panel2:#21172d;--purple:#b56cff;--purple2:#8c45d6;--muted:#b9a9c9;--line:#342443}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#211331 0,#0c0911 48%);color:#f8f2ff;font:15px system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
+.wrap{max-width:760px;margin:auto;padding:22px 16px 48px}.top{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px}.brand{font-weight:900;letter-spacing:1.8px;font-size:22px}.brand span{color:var(--purple)}.pill{border:1px solid var(--line);color:#d9c2f2;border-radius:30px;padding:7px 11px;font-size:12px}
+h1{font-size:26px;margin:8px 0 5px}h2{font-size:17px;margin:0 0 14px}.sub{color:var(--muted);margin:0 0 20px;font-size:13px}
+.card{background:linear-gradient(145deg,#1c1427,#130f19);border:1px solid var(--line);border-radius:20px;padding:17px;margin:14px 0;box-shadow:0 12px 32px #0003}
+.hero{display:grid;grid-template-columns:1fr auto;align-items:center;gap:12px}.eyebrow{color:var(--purple);font-size:11px;letter-spacing:1.5px;font-weight:800}.count{font-size:40px;font-weight:900;line-height:1.1;color:#d7adff}.hint{color:var(--muted);font-size:12px;margin-top:5px}
+button,.btn{border:0;border-radius:12px;padding:11px 14px;background:linear-gradient(135deg,#a957ee,#7834b8);color:white;font-weight:750;font-size:13px;cursor:pointer}
+button.secondary{background:#2a1d38;border:1px solid #49335e;color:#ead9fa}button:active{transform:scale(.98)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:14px}.stat{background:#21172d;border-radius:13px;padding:12px}.stat b{display:block;font-size:20px;color:#e0c3ff}.stat small{color:var(--muted);font-size:11px}
+.monthbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}.monthbar button{padding:7px 11px}.week,.days{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}.week div{text-align:center;color:#a995bd;font-size:11px;padding:4px 0}.day{min-height:43px;border-radius:11px;background:#21172d;border:1px solid transparent;color:#eee;display:grid;place-items:center;font-size:13px;position:relative}.day.done{background:#542a78;border-color:#b56cff;color:white}.day.today{outline:1px solid #d7adff}.day.empty{background:transparent}
+.legend{font-size:11px;color:var(--muted);margin-top:10px}.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+label{display:block;font-size:12px;color:#d7c4e8;margin:9px 0 5px}input,textarea{width:100%;background:#100c16;border:1px solid #49335e;color:white;border-radius:11px;padding:11px;font:inherit;font-size:14px}input[type=file]{font-size:12px;padding:8px}textarea{min-height:68px;resize:vertical}
+.full{width:100%;margin-top:12px}.meal{display:flex;gap:12px;align-items:flex-start;border-top:1px solid var(--line);padding:12px 0}.meal img{width:76px;height:76px;object-fit:cover;border-radius:12px}.meal p{margin:4px 0;color:var(--muted);font-size:12px}.meal strong{font-size:14px}.meal button{padding:6px 9px;font-size:11px;margin-top:5px}
+.water{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.waternum{font-size:26px;font-weight:850;color:#d7adff;margin-right:auto}
+.note{font-size:11px;color:#a995bd;line-height:1.5}.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#38204c;border:1px solid #9862c3;padding:10px 15px;border-radius:30px;display:none;font-size:12px}
+footer{text-align:center;color:#806d93;font-size:11px;margin-top:22px}
+@media(max-width:440px){.formgrid{grid-template-columns:1fr}.count{font-size:34px}.stats{gap:6px}.stat{padding:10px}}
+</style>
+</head>
+<body><main class="wrap">
+<header class="top"><div class="brand">SUGAR <span>TRACK</span></div><div class="pill">SEU RITMO, SEU PROGRESSO</div></header>
+<h1>Seu acompanhamento 💜</h1><p class="sub">Pequenos hábitos, registrados dia após dia.</p>
+
+<section class="card">
+ <div class="hero"><div><div class="eyebrow">SEQUÊNCIA ATUAL</div><div class="count" id="streak">0 dias</div><div class="hint">Dias seguidos marcados no calendário</div></div><button id="todayBtn">Marcar hoje</button></div>
+ <div class="stats"><div class="stat"><b id="total">0</b><small>Dias marcados</small></div><div class="stat"><b id="mealsCount">0</b><small>Refeições salvas</small></div><div class="stat"><b id="waterTotal">0</b><small>Copos hoje</small></div></div>
+</section>
+
+<section class="card"><h2>📅 Calendário de hábitos</h2>
+ <div class="monthbar"><button class="secondary" id="prev">‹</button><b id="monthLabel"></b><button class="secondary" id="next">›</button></div>
+ <div class="week"><div>DOM</div><div>SEG</div><div>TER</div><div>QUA</div><div>QUI</div><div>SEX</div><div>SÁB</div></div>
+ <div class="days" id="days"></div><div class="legend">Toque em um dia para marcar ou desmarcar seu objetivo pessoal.</div>
+</section>
+
+<section class="card"><h2>🥗 Diário alimentar</h2><p class="sub">Guarde uma foto e anote o que comeu. Os dados são registros pessoais, não uma avaliação da refeição.</p>
+ <label for="mealName">Nome da refeição</label><input id="mealName" placeholder="Ex.: almoço, lanche...">
+ <label for="mealDesc">Alimentos (opcional)</label><textarea id="mealDesc" placeholder="Escreva os alimentos do prato..."></textarea>
+ <div class="formgrid"><div><label for="fiber">Fibras (se souber)</label><input id="fiber" type="text" placeholder="Ex.: informação do rótulo"></div><div><label for="photo">Foto do prato</label><input id="photo" type="file" accept="image/*" capture="environment"></div></div>
+ <button class="full" id="saveMeal">Salvar refeição</button><div id="meals"></div>
+ <p class="note">A foto não é analisada automaticamente nesta versão. Valores nutricionais variam conforme os ingredientes e as porções; use informações confiáveis de rótulos ou de um profissional de saúde.</p>
+</section>
+
+<section class="card"><h2>💧 Hidratação</h2><div class="water"><div class="waternum"><span id="water">0</span> copos</div><button id="addWater">+ Registrar copo</button><button class="secondary" id="removeWater">−</button></div><p class="note">Registre de forma simples, sem pressão para atingir números rígidos.</p></section>
+<section class="card"><h2>🌱 Seu objetivo</h2><p class="sub">Você pode acompanhar sua intenção de reduzir açúcar adicionado, sem precisar evitar frutas ou outros alimentos nutritivos.</p><label for="goal">Meu objetivo pessoal</label><input id="goal" placeholder="Ex.: prestar atenção ao açúcar adicionado"><button class="full" id="saveGoal">Salvar objetivo</button></section>
+<footer>SUAS INFORMAÇÕES FICAM NESTE NAVEGADOR. Este app não substitui orientação nutricional.</footer>
+</main><div class="toast" id="toast"></div>
+<script>
+const KEY='sugarTrackV1';let data=JSON.parse(localStorage.getItem(KEY)||'{"days":[],"meals":[],"water":{},"goal":""}');let shown=new Date();let photoData='';
+const $=id=>document.getElementById(id);const todayKey= d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+function save(){localStorage.setItem(KEY,JSON.stringify(data));render()}
+function toast(t){$('toast').textContent=t;$('toast').style.display='block';setTimeout(()=>$('toast').style.display='none',2200)}
+function render(){
+ const today=todayKey(new Date());let s=0,d=new Date();while(data.days.includes(todayKey(d))){s++;d.setDate(d.getDate()-1)}
+ $('streak').textContent=s+' '+(s===1?'dia':'dias');$('total').textContent=data.days.length;$('mealsCount').textContent=data.meals.length;
+ $('water').textContent=data.water[today]||0;$('waterTotal').textContent=data.water[today]||0;$('goal').value=data.goal||'';
+ const y=shown.getFullYear(),m=shown.getMonth();$('monthLabel').textContent=new Intl.DateTimeFormat('pt-BR',{month:'long',year:'numeric'}).format(shown);
+ const first=new Date(y,m,1).getDay(),last=new Date(y,m+1,0).getDate();let out='';
+ for(let i=0;i<first;i++)out+='<div class="day empty"></div>';
+ for(let n=1;n<=last;n++){let dt=new Date(y,m,n),k=todayKey(dt),cls='day'+(data.days.includes(k)?' done':'')+(k===today?' today':'');out+=`<button class="${cls}" data-day="${k}" aria-label="${n}">${n}${data.days.includes(k)?' ✓':''}</button>`}
+ $('days').innerHTML=out;
+ document.querySelectorAll('[data-day]').forEach(b=>b.onclick=()=>{let k=b.dataset.day;data.days=data.days.includes(k)?data.days.filter(x=>x!==k):[...data.days,k];save()});
+ $('meals').innerHTML=data.meals.length?data.meals.slice().reverse().map((x,i)=>`<div class="meal">${x.photo?`<img src="${x.photo}" alt="Foto da refeição">`:''}<div><strong>${esc(x.name||'Refeição')}</strong><p>${esc(x.desc||'Sem descrição')}${x.fiber?' · Fibras: '+esc(x.fiber):''}</p><button class="secondary" data-del="${data.meals.length-1-i}">Excluir</button></div></div>`).join(''):'<p class="note">Suas refeições salvas aparecerão aqui.</p>';
+ document.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{data.meals.splice(Number(b.dataset.del),1);save()});
+}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+$('todayBtn').onclick=()=>{let k=todayKey(new Date());if(!data.days.includes(k))data.days.push(k);save();toast('Dia registrado!')};
+$('prev').onclick=()=>{shown.setMonth(shown.getMonth()-1);render()};$('next').onclick=()=>{shown.setMonth(shown.getMonth()+1);render()};
+$('photo').onchange=e=>{let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{let im=new Image();im.onload=()=>{let c=document.createElement('canvas'),scale=Math.min(1,850/Math.max(im.width,im.height));c.width=im.width*scale;c.height=im.height*scale;c.getContext('2d').drawImage(im,0,0,c.width,c.height);photoData=c.toDataURL('image/jpeg',.72)};im.src=r.result};r.readAsDataURL(f)};
+$('saveMeal').onclick=()=>{if(!$('mealName').value.trim()&&!$('mealDesc').value.trim()&&!photoData){toast('Adicione uma descrição ou foto.');return}data.meals.push({name:$('mealName').value,desc:$('mealDesc').value,fiber:$('fiber').value,photo:photoData});photoData='';$('mealName').value='';$('mealDesc').value='';$('fiber').value='';$('photo').value='';save();toast('Refeição salva!')};
+$('addWater').onclick=()=>{let k=todayKey(new Date());data.water[k]=(data.water[k]||0)+1;save()};$('removeWater').onclick=()=>{let k=todayKey(new Date());data.water[k]=Math.max(0,(data.water[k]||0)-1);save()};
+$('saveGoal').onclick=()=>{data.goal=$('goal').value;save();toast('Objetivo salvo!')};
+if('serviceWorker'in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+render();
+</script></body></html>
