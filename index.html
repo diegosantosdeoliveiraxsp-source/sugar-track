@@ -1,4 +1,19 @@
-6x}.eyebrow{color:var(--purple);font-size:11px;letter-spacing:1.5px;font-weight:800}.count{font-size:40px;font-weight:900;line-height:1.1;color:#d7adff}.hint{color:var(--muted);font-size:12px;margin-top:5px}
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#100b18">
+<meta name="description" content="Acompanhe hábitos, refeições, fibras e hidratação com o Sugar Track.">
+<link rel="manifest" href="manifest.json">
+<title>Sugar Track</title>
+<style>
+:root{color-scheme:dark;--bg:#0c0911;--panel:#17111f;--panel2:#21172d;--purple:#b56cff;--purple2:#8c45d6;--muted:#b9a9c9;--line:#342443}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#211331 0,#0c0911 48%);color:#f8f2ff;font:15px system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
+.wrap{max-width:760px;margin:auto;padding:22px 16px 48px}.top{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px}.brand{font-weight:900;letter-spacing:1.8px;font-size:22px}.brand span{color:var(--purple)}.pill{border:1px solid var(--line);color:#d9c2f2;border-radius:30px;padding:7px 11px;font-size:12px}
+h1{font-size:26px;margin:8px 0 5px}h2{font-size:17px;margin:0 0 14px}.sub{color:var(--muted);margin:0 0 20px;font-size:13px}
+.card{background:linear-gradient(145deg,#1c1427,#130f19);border:1px solid var(--line);border-radius:20px;padding:17px;margin:14px 0;box-shadow:0 12px 32px #0003}
+.hero{display:grid;grid-template-columns:1fr auto;align-items:center;gap:12px}.eyebrow{color:var(--purple);font-size:11px;letter-spacing:1.5px;font-weight:800}.count{font-size:40px;font-weight:900;line-height:1.1;color:#d7adff}.hint{color:var(--muted);font-size:12px;margin-top:5px}
 button,.btn{border:0;border-radius:12px;padding:11px 14px;background:linear-gradient(135deg,#a957ee,#7834b8);color:white;font-weight:750;font-size:13px;cursor:pointer}
 button.secondary{background:#2a1d38;border:1px solid #49335e;color:#ead9fa}button:active{transform:scale(.98)}
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:14px}.stat{background:#21172d;border-radius:13px;padding:12px}.stat b{display:block;font-size:20px;color:#e0c3ff}.stat small{color:var(--muted);font-size:11px}
@@ -41,7 +56,7 @@ footer{text-align:center;color:#806d93;font-size:11px;margin-top:22px}
 </main><div class="toast" id="toast"></div>
 <script>
 const KEY='sugarTrackV1';let data=JSON.parse(localStorage.getItem(KEY)||'{"days":[],"meals":[],"water":{},"goal":""}');let shown=new Date();let photoData='';
-const $=id=>document.getElementById(id);const todayKey= d=>${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')};
+const $=id=>document.getElementById(id);const todayKey= d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 function save(){localStorage.setItem(KEY,JSON.stringify(data));render()}
 function toast(t){$('toast').textContent=t;$('toast').style.display='block';setTimeout(()=>$('toast').style.display='none',2200)}
 function render(){
@@ -51,10 +66,10 @@ function render(){
  const y=shown.getFullYear(),m=shown.getMonth();$('monthLabel').textContent=new Intl.DateTimeFormat('pt-BR',{month:'long',year:'numeric'}).format(shown);
  const first=new Date(y,m,1).getDay(),last=new Date(y,m+1,0).getDate();let out='';
  for(let i=0;i<first;i++)out+='<div class="day empty"></div>';
- for(let n=1;n<=last;n++){let dt=new Date(y,m,n),k=todayKey(dt),cls='day'+(data.days.includes(k)?' done':'')+(k===today?' today':'');out+=<button class="${cls}" data-day="${k}" aria-label="${n}">${n}${data.days.includes(k)?' ✓':''}</button>}
+ for(let n=1;n<=last;n++){let dt=new Date(y,m,n),k=todayKey(dt),cls='day'+(data.days.includes(k)?' done':'')+(k===today?' today':'');out+=`<button class="${cls}" data-day="${k}" aria-label="${n}">${n}${data.days.includes(k)?' ✓':''}</button>`}
  $('days').innerHTML=out;
  document.querySelectorAll('[data-day]').forEach(b=>b.onclick=()=>{let k=b.dataset.day;data.days=data.days.includes(k)?data.days.filter(x=>x!==k):[...data.days,k];save()});
- $('meals').innerHTML=data.meals.length?data.meals.slice().reverse().map((x,i)=><div class="meal">${x.photo?<img src="${x.photo}" alt="Foto da refeição">:''}<div><strong>${esc(x.name||'Refeição')}</strong><p>${esc(x.desc||'Sem descrição')}${x.fiber?' · Fibras: '+esc(x.fiber):''}</p><button class="secondary" data-del="${data.meals.length-1-i}">Excluir</button></div></div>).join(''):'<p class="note">Suas refeições salvas aparecerão aqui.</p>';
+ $('meals').innerHTML=data.meals.length?data.meals.slice().reverse().map((x,i)=>`<div class="meal">${x.photo?`<img src="${x.photo}" alt="Foto da refeição">`:''}<div><strong>${esc(x.name||'Refeição')}</strong><p>${esc(x.desc||'Sem descrição')}${x.fiber?' · Fibras: '+esc(x.fiber):''}</p><button class="secondary" data-del="${data.meals.length-1-i}">Excluir</button></div></div>`).join(''):'<p class="note">Suas refeições salvas aparecerão aqui.</p>';
  document.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{data.meals.splice(Number(b.dataset.del),1);save()});
 }
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
@@ -66,93 +81,4 @@ $('addWater').onclick=()=>{let k=todayKey(new Date());data.water[k]=(data.water[
 $('saveGoal').onclick=()=>{data.goal=$('goal').value;save();toast('Objetivo salvo!')};
 if('serviceWorker'in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
 render();
-</script></body></html>
-// Sugar Track: seção "Seu progresso" (semana, mês e ano)
-// Só lê os dados do navegador; não altera nada.
-(() => {
-  // Se souber o nome da chave onde o app salva os dias marcados, coloque aqui.
-  const CHAVE = "";
-
-  const ISO = /^\d{4}-\d{2}-\d{2}/;
-
-  function datas(valor) {
-    if (Array.isArray(valor))
-      return valor.every(v => typeof v === "string" && ISO.test(v)) ? valor : null;
-    if (valor && typeof valor === "object") {
-      const ks = Object.keys(valor);
-      if (ks.length && ks.every(k => ISO.test(k))) return ks.filter(k => valor[k]);
-      for (const v of Object.values(valor)) {
-        const r = v && typeof v === "object" ? datas(v) : null;
-        if (r && r.length) return r;
-      }
-    }
-    return null;
-  }
-
-  function diasMarcados() {
-    try {
-      const chaves = CHAVE ? [CHAVE] : Object.keys(localStorage)
-        .filter(k => !/agua|água|water|copo|hidr|meal|refei/i.test(k))
-        .sort((a, b) => /mark|dia|day|habit|streak|calend/i.test(b) - /mark|dia|day|habit|streak|calend/i.test(a));
-      for (const k of chaves) {
-        try {
-          const r = datas(JSON.parse(localStorage.getItem(k)));
-          if (r && r.length) return new Set(r.map(d => d.slice(0, 10)));
-        } catch (e) {}
-      }
-    } catch (e) {}
-    return null;
-  }
-
-  const dia = (a, m, d) => new Date(a, m, d, 12);
-  const chave = d => [d.getFullYear(), d.getMonth() + 1, d.getDate()]
-    .map(n => String(n).padStart(2, "0")).join("-");
-
-  function contar(marcados, inicio, n) {
-    let total = 0;
-    for (let i = 0; i < n; i++)
-      if (marcados.has(chave(dia(inicio.getFullYear(), inicio.getMonth(), inicio.getDate() + i)))) total++;
-    return total;
-  }
-
-  const secao = document.createElement("section");
-  secao.style.cssText = "max-width:640px;margin:24px auto;padding:20px;border:1px solid #a855f755;border-radius:16px;box-sizing:border-box";
-
-  function desenhar() {
-    const marcados = diasMarcados();
-    const hoje = new Date();
-    const a = hoje.getFullYear(), m = hoje.getMonth(), d = hoje.getDate(), s = hoje.getDay();
-    const desde = i => Math.round((dia(a, m, d) - i) / 864e5) + 1;
-
-    const periodos = [
-      ["Semana", "semana passada", dia(a, m, d - s), dia(a, m, d - s - 7), 7],
-      ["Mês", "mês passado", dia(a, m, 1), dia(a, m - 1, 1), new Date(a, m, 0).getDate()],
-      ["Ano", "ano passado", dia(a, 0, 1), dia(a - 1, 0, 1), 366]
-    ];
-
-    secao.innerHTML = "<h2>📈 Seu progresso</h2>" + (!marcados
-      ? "<p>Marque um dia no calendário para ver seu progresso aqui.</p>"
-      : periodos.map(([nome, anterior, ini, iniAnt, tamanho]) => {
-          const n = desde(ini);
-          const agora = contar(marcados, ini, n);
-          const antes = contar(marcados, iniAnt, Math.min(n, tamanho));
-          const dif = agora - antes;
-          const texto = dif > 0 ? +${dif} em relação ao ${anterior}
-            : dif < 0 ? ${-dif} a menos que no ${anterior}
-            : igual ao ${anterior};
-          const pct = Math.round(agora / n * 100);
-          return `<div style="margin-top:16px">
-            <strong>${nome}: ${agora} de ${n} ${n === 1 ? "dia" : "dias"} (${pct}%)</strong>
-            <div style="height:10px;background:#a855f733;border-radius:5px;margin:6px 0">
-              <div style="height:100%;width:${pct}%;background:#a855f7;border-radius:5px"></div>
-            </div>
-            <small>${texto.replace("ao semana", "à semana").replace("no semana", "na semana")}, no mesmo ponto do período</small>
-          </div>`;
-        }).join(""));
-  }
-
-  (document.querySelector("main") || document.body).appendChild(secao);
-  desenhar();
-  // Atualiza depois de cada toque no app.
-  document.addEventListener("click", () => setTimeout(desenhar, 100));
-})();
+</script><script src="progresso.js"></script></body></html>
