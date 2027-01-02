@@ -81,7 +81,7 @@ $('addWater').onclick=()=>{let k=todayKey(new Date());data.water[k]=(data.water[
 $('saveGoal').onclick=()=>{data.goal=$('goal').value;save();toast('Objetivo salvo!')};
 if('serviceWorker'in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
 render();
-</script><script src="progresso.js"></script></body></html>
+</script></body></html>
 // Sugar Track: seção "Seu progresso" (semana, mês e ano)
 // Só lê os dados do navegador; não altera nada.
 (() => {
